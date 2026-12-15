@@ -1,0 +1,22 @@
+# Web framework + API
+Django>=5.2,<5.3
+djangorestframework>=3.15
+
+# Configuration
+django-environ>=0.12        # reads .env / environment variables
+dj-database-url>=2.3        # parses DATABASE_URL
+
+# Database driver (PostgreSQL)
+psycopg[binary]>=3.2
+
+# Serving / deployment
+whitenoise>=6.8             # serves static files (and later the built React app)
+gunicorn>=23.0              # production WSGI server (Linux hosts such as Render)
+django-cors-headers>=4.6    # only enabled when DEBUG=1 (see settings.py)
+
+# Security: server-side HTML sanitizing of document content
+nh3>=0.2.20
+
+# File import
+markdown-it-py>=3.0         # .md -> HTML (CommonMark)
+mammoth>=1.11               # .docx -> HTML

@@ -1,0 +1,21 @@
+# Render Blueprint: in the Render dashboard choose New > Blueprint and pick this repo.
+services:
+  - type: web
+    name: small-docs
+    runtime: python # version comes from .python-version; Node is preinstalled
+    plan: free
+    buildCommand: bash build.sh
+    # One worker with threads, to fit the free plan's 512 MB of memory.
+    startCommand: cd backend && gunicorn config.wsgi --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 60
+    healthCheckPath: /login
+    envVars:
+      - key: DATABASE_URL # the Neon connection string; Render asks for it
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "0"
+      - key: SEED_DEMO # create the demo accounts during the build
+        value: "1"
+      # ALLOWED_HOSTS and CSRF_TRUSTED_ORIGINS are only needed for a custom
+      # domain; the onrender.com address is added automatically.

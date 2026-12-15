@@ -1,0 +1,54 @@
+# Local development:  docker compose up
+# Then open http://localhost:5173 (demo accounts are listed on the login page).
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: docs
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: pg_isready -U postgres -d docs -h 127.0.0.1
+      interval: 2s
+      retries: 30
+
+  backend:
+    image: python:3.13-slim
+    working_dir: /app
+    volumes:
+      - ./backend:/app
+      - pip-cache:/root/.cache/pip
+    environment:
+      DEBUG: "1"
+      DATABASE_URL: postgres://postgres:postgres@db:5432/docs
+      PYTHONDONTWRITEBYTECODE: "1"
+    command: >
+      sh -c "pip install -q --root-user-action=ignore -r requirements.txt
+      && python manage.py migrate
+      && python manage.py seed_demo
+      && python manage.py runserver 0.0.0.0:8000"
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    image: node:22-bookworm
+    working_dir: /app
+    volumes:
+      - ./frontend:/app
+      - node-modules:/app/node_modules # Linux packages, kept out of the Windows folder
+    environment:
+      API_TARGET: http://backend:8000
+    command: sh -c "npm ci --no-fund --no-audit && npm run dev -- --host"
+    ports:
+      - "127.0.0.1:5173:5173"
+    depends_on:
+      - backend
+
+volumes:
+  db-data:
+  pip-cache:
+  node-modules:
